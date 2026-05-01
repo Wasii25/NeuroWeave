@@ -1,0 +1,35 @@
+{
+  "sfreq": 256,
+  "duration_s": 1800,
+  "channels": [
+    "Fp1",
+    "Fp2",
+    "F3",
+    "F4",
+    "C3",
+    "C4",
+    "P3",
+    "P4",
+    "O1",
+    "O2"
+  ],
+  "frontal_ch": [
+    "Fp1",
+    "Fp2"
+  ],
+  "n_samples": 460800,
+  "n_epochs": 1199,
+  "epoch_length_s": 2.0,
+  "epoch_overlap_s": 0.5,
+  "label_map": {
+    "0": "Alert",
+    "1": "EarlyFatigue",
+    "2": "SevereFatigue"
+  },
+  "label_counts": {
+    "0": 400,
+    "1": 400,
+    "2": 399
+  },
+  "note": "Synthetic data \u2014 30 min session, 3 fatigue phases, 10 EEG channels"
+}

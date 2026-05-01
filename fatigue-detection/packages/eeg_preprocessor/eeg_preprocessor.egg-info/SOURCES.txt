@@ -1,0 +1,5 @@
+setup.py
+eeg_preprocessor.egg-info/PKG-INFO
+eeg_preprocessor.egg-info/SOURCES.txt
+eeg_preprocessor.egg-info/dependency_links.txt
+eeg_preprocessor.egg-info/top_level.txt

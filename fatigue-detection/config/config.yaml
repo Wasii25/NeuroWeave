@@ -1,0 +1,36 @@
+# ── signal ──────────────────────────────────────────────────────────
+eeg:
+  sfreq: 256          # Hz — change to your device's sampling rate
+  channels_all: ["Fp1","Fp2","F3","F4","C3","C4","P3","P4","O1","O2"]
+  frontal_ch: ["Fp1","Fp2"]    # used for blink extraction
+  bandpass: [0.5, 45]          # Hz
+  epoch_length_s: 2
+  epoch_overlap_s: 0.5
+
+# ── feature extraction ──────────────────────────────────────────────
+entropy:
+  use: ["MSE", "FuzzyEn", "PermEn"]
+  mse_scales: 5
+  perm_order: 3
+
+blink:
+  peak_height_uv: 50          # μV threshold for blink peak
+  peak_distance_s: 0.1        # min separation between blinks
+  blink_window_s: 0.3         # window around peak for amplitude/duration
+
+# ── sequence model ──────────────────────────────────────────────────
+model:
+  seq_len: 10                 # number of epochs fed as one sequence
+  hidden_size: 64
+  num_layers: 2
+  dropout: 0.3
+  output_size: 3              # Alert=0, EarlyFatigue=1, SevereFatigue=2
+
+# ── training ────────────────────────────────────────────────────────
+training:
+  epochs: 50
+  batch_size: 32
+  lr: 0.001
+  val_split: 0.15
+  test_split: 0.15
+  patience: 8                 # early stopping
