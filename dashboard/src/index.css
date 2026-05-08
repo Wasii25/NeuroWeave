@@ -1,0 +1,216 @@
+/* =============================================
+   NeuroWatch — Redesigned (Clinical Dark Theme)
+   ============================================= */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-root:      #1a1a1a;
+  --bg-card:      #252525;
+  --bg-card2:     #2e2e2e;
+  --bg-bar:       #3a3a3a;
+  --border:       #383838;
+  --border-alert: #f59e0b;
+
+  --text-primary: #e8e8e8;
+  --text-muted:   #888;
+  --text-dim:     #aaa;
+
+  --amber:   #f59e0b;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --blue:    #60a5fa;
+  --cyan:    #38bdf8;
+  --purple:  #a78bfa;
+  --teal:    #2dd4bf;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-root);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-root); }
+::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+
+/* ── Topbar ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem;
+  height: 52px;
+  background: #1e1e1e;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-title {
+  font-size: 0.85rem; font-weight: 600; color: var(--text-dim);
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+
+.live-pill {
+  display: flex; align-items: center; gap: 0.35rem;
+  font-size: 0.73rem; font-weight: 600;
+  background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3);
+  color: var(--green); padding: 0.2rem 0.65rem; border-radius: 999px;
+}
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+  animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.4)} }
+
+.paused-pill { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: var(--amber); }
+.paused-pill .live-dot { background: var(--amber); animation: none; }
+
+.source-chip {
+  font-size: 0.7rem; color: var(--text-muted);
+  background: var(--bg-card2); border: 1px solid var(--border);
+  padding: 0.2rem 0.6rem; border-radius: 4px;
+  font-family: var(--font-mono);
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  padding: 0.3rem 0.8rem; border-radius: 6px;
+  border: 1px solid var(--border); transition: all 0.18s;
+  background: var(--bg-card2); color: var(--text-dim);
+}
+.btn:hover { border-color: #666; color: var(--text-primary); }
+.btn-accent { background: #1e3a5f; border-color: #2563eb; color: var(--blue); }
+.btn-accent:hover { background: #2563eb; color: #fff; }
+
+/* ── Alert Banner ── */
+.alert-banner {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  padding: 0.8rem 1.2rem;
+  border-left: 4px solid;
+  border-radius: 0;
+  font-size: 0.82rem; line-height: 1.5;
+  animation: fade-in 0.3s ease;
+  margin-bottom: 0;
+}
+@keyframes fade-in { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+.alert-icon { font-size: 1rem; margin-top: 1px; flex-shrink: 0; }
+.alert-normal  { background: rgba(34,197,94,0.06);  border-color: var(--green); color: #c7f7df; }
+.alert-early   { background: rgba(245,158,11,0.08); border-color: var(--amber); color: #fde68a; }
+.alert-fatigue { background: rgba(239,68,68,0.1);   border-color: var(--red);   color: #fca5a5; }
+
+/* ── Page body ── */
+.page { padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1.1rem; }
+
+/* ── Stat row (4 cards) ── */
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.9rem 1.1rem;
+}
+.stat-card-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.35rem; }
+.stat-card-value { font-size: 1.75rem; font-weight: 700; line-height: 1; margin-bottom: 0.25rem; }
+.stat-card-sub   { font-size: 0.68rem; color: var(--text-muted); }
+.c-amber  { color: var(--amber); }
+.c-green  { color: var(--green); }
+.c-red    { color: var(--red); }
+.c-blue   { color: var(--blue); }
+.c-white  { color: var(--text-primary); }
+.c-muted  { color: var(--text-muted); }
+
+/* Stage badge inside stat */
+.stage-inline { font-size: 0.8rem; font-weight: 600; }
+
+/* ── Two column grids ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+/* ── Card ── */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 1.1rem;
+}
+.card-label {
+  font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+.card-note { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.75rem; line-height: 1.5; }
+
+/* ── Semicircle Gauge ── */
+.gauge-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.gauge-pct { font-size: 2rem; font-weight: 700; font-family: var(--font-mono); }
+.gauge-stage-pill {
+  font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.85rem;
+  border-radius: 999px; border: 1px solid; margin-top: 0.1rem;
+}
+.stage-Normal      { background: rgba(34,197,94,0.1);  border-color: rgba(34,197,94,0.35);  color: var(--green); }
+.stage-EarlyFatigue{ background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.4);  color: var(--amber); }
+.stage-Fatigue     { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.4);   color: var(--red);   }
+.gauge-conf { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+/* ── Entropy chart ── */
+.entropy-annotation { font-size: 0.67rem; color: var(--text-muted); margin-top: 0.6rem; line-height: 1.5; }
+
+/* ── Band Power bars ── */
+.band-list { display: flex; flex-direction: column; gap: 0.65rem; }
+.band-row { display: flex; align-items: center; gap: 0.75rem; }
+.band-name { font-size: 0.72rem; color: var(--text-dim); width: 42px; flex-shrink: 0; }
+.band-track { flex: 1; height: 8px; background: var(--bg-bar); border-radius: 4px; overflow: hidden; }
+.band-fill  { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.band-val   { font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted); width: 32px; text-align: right; }
+
+/* ── Recommendations ── */
+.reco-list { display: flex; flex-direction: column; gap: 0.65rem; }
+.reco-item {
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  font-size: 0.76rem; line-height: 1.5; color: var(--text-dim);
+}
+.reco-box {
+  width: 14px; height: 14px; flex-shrink: 0;
+  border: 1px solid; border-radius: 2px; margin-top: 2px;
+}
+.reco-normal  { border-color: var(--green); }
+.reco-early   { border-color: var(--amber); }
+.reco-fatigue { border-color: var(--red); }
+
+/* ── Raw JSON output ── */
+.raw-block {
+  background: #1a1a1a; border: 1px solid var(--border);
+  border-radius: 8px; padding: 1rem 1.1rem;
+}
+.raw-label {
+  font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;
+}
+.raw-code { font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.8; }
+.json-key   { color: #60a5fa; }
+.json-str   { color: #86efac; }
+.json-num   { color: #fbbf24; }
+.json-arr   { color: #c084fc; }
+
+/* ── Countdown ── */
+.countdown { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+
+/* ── Footer ── */
+.footer {
+  text-align: center; padding: 0.75rem;
+  font-size: 0.65rem; color: #555;
+  border-top: 1px solid var(--border);
+}
+.footer a { color: #60a5fa; text-decoration: none; }
+
+/* ── Recharts ── */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line { stroke: rgba(255,255,255,0.05) !important; }
+.recharts-text { fill: #666 !important; font-size: 11px !important; font-family: var(--font-mono) !important; }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .two-col  { grid-template-columns: 1fr; }
+}

@@ -1,4 +1,5 @@
 """Fit a StandardScaler on training features, persist and apply it."""
+from __future__ import annotations
 import numpy as np
 import pickle
 from pathlib import Path
