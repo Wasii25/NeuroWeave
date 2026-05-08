@@ -142,6 +142,57 @@ export function parseCSVRow(row) {
   };
 }
 
+// ── Live API mode ──────────────────────────────────────────────────────────
+// Calls your FastAPI POST /api/v1/predict with a random EEG window.
+// In production, replace the random window with real device samples.
+
+const API_CHANNELS = ['Fp1','Fp2','F3','F4','C3','C4','P3','P4','O1','O2'];
+
+function randomEEGWindow() {
+  // 10 channels × 512 samples of gaussian noise in μV
+  // Replace this with real device buffer when hardware is connected
+  return Array.from({ length: 10 }, () =>
+    Array.from({ length: 512 }, () => (Math.random() - 0.5) * 20)
+  );
+}
+
+export async function fetchFromAPI() {
+  const res = await fetch('/api/v1/predict', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      eeg_window: randomEEGWindow(),
+      channel_names: API_CHANNELS,
+      sfreq: 256,
+    }),
+  });
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  const data = await res.json();
+
+  // normalise stage name — API returns 'Alert' but dashboard uses 'Normal'
+  const stageMap = { Alert: 'Normal', EarlyFatigue: 'EarlyFatigue', SevereFatigue: 'Fatigue' };
+  return {
+    ...data,
+    stage: stageMap[data.stage] ?? data.stage,
+    // dashboard expects a bands object — derive rough values from entropy trend
+    bands: deriveBands(data.entropy_trend, data.fatigue_score),
+    meta: null,
+  };
+}
+
+function deriveBands(entropy_trend, fatigue_score) {
+  // Rough heuristic until your API exposes band power directly
+  const avgEnt = entropy_trend.reduce((a, b) => a + b, 0) / entropy_trend.length;
+  const norm = Math.max(0, Math.min(1, avgEnt / 2.5));
+  return {
+    Delta: parseFloat((0.3 + fatigue_score * 0.3).toFixed(2)),
+    Theta: parseFloat((0.2 + fatigue_score * 0.4).toFixed(2)),
+    Alpha: parseFloat((norm * 0.7).toFixed(2)),
+    Beta:  parseFloat((0.3 + norm * 0.2).toFixed(2)),
+    Gamma: parseFloat((0.1 + norm * 0.1).toFixed(2)),
+  };
+}
+
 export const MODEL_METRICS = {
   svm:  { acc: 91.3, roc: 0.947 },
   rf:   { acc: 89.7, roc: 0.931 },

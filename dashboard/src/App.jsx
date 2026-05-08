@@ -4,7 +4,7 @@ import {
   FatigueGauge, EntropyTrendChart, BandPowerPanel,
   RecommendationsPanel, RawOutput, ModelRadar, DatasetMetaPanel
 } from './components';
-import { generateSnapshot, parseCSVRow, MODEL_METRICS } from './dataEngine';
+import { generateSnapshot, parseCSVRow, fetchFromAPI, MODEL_METRICS } from './dataEngine';
 
 const INTERVAL_MS = 10000;
 const MAX_HISTORY = 40;
@@ -27,6 +27,7 @@ export default function App() {
   const [csvRows,  setCsvRows]  = useState([]);
   const [csvIdx,   setCsvIdx]   = useState(0);
   const [mode,     setMode]     = useState('simulate');
+  const [apiError, setApiError] = useState(null);
   const timerRef = useRef(null);
   const cdRef    = useRef(null);
 
@@ -38,9 +39,17 @@ export default function App() {
     }]);
   }, []);
 
-  const tick = useCallback(() => {
+  const tick = useCallback(async () => {
     let next;
-    if (mode === 'csv' && csvRows.length > 0) {
+    if (mode === 'api') {
+      try {
+        next = await fetchFromAPI();
+        setApiError(null);
+      } catch (e) {
+        setApiError(e.message);
+        return;
+      }
+    } else if (mode === 'csv' && csvRows.length > 0) {
       next = parseCSVRow(csvRows[csvIdx % csvRows.length]);
       setCsvIdx(i => i + 1);
     } else {
@@ -91,11 +100,17 @@ export default function App() {
         <div className="topbar-right">
           <div className={`live-pill ${paused ? 'paused-pill' : ''}`}>
             <span className="live-dot"/>
-            {paused ? 'Paused' : mode === 'csv' ? 'Live · CSV' : 'Live output'}
+            {paused ? 'Paused' : mode === 'csv' ? 'Live · CSV' : mode === 'api' ? 'Live · API' : 'Live output'}
           </div>
           <span className="source-chip">
-            {mode === 'csv' ? `CSV row ${csvIdx}/${csvRows.length}` : 'Random sample · SEED-VIG'}
+            {mode === 'csv' ? `CSV row ${csvIdx}/${csvRows.length}` : mode === 'api' ? 'FastAPI · localhost:8000' : 'Random sample · SEED-VIG'}
           </span>
+          <button
+            className={`btn ${mode === 'api' ? 'btn-accent' : ''}`}
+            onClick={() => setMode(m => m === 'api' ? 'simulate' : 'api')}
+          >
+            {mode === 'api' ? '⬡ API ON' : '⬡ Use API'}
+          </button>
           {!paused && <span className="countdown">Next: {countdown}s</span>}
           <button id="btn-pause" className="btn" onClick={() => setPaused(p => !p)}>
             {paused ? '▶ Resume' : '⏸ Pause'}
@@ -110,7 +125,13 @@ export default function App() {
         <span><strong>{stage === 'EarlyFatigue' ? 'Early fatigue detected' : stage === 'Fatigue' ? 'FATIGUE DETECTED' : 'Driver alert'}</strong> — {alertText}</span>
       </div>
 
-      {/* ── Page ── */}
+      {/* ── API Error Banner ── */}
+      {apiError && (
+        <div style={{ background: '#3a1a1a', borderBottom: '1px solid var(--red)', padding: '0.4rem 1.5rem', fontSize: '0.72rem', color: 'var(--red)', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+          <span>⚠ API unreachable — {apiError}</span>
+          <span style={{ color: 'var(--text-muted)' }}>Make sure <code>uvicorn apps.api.main:app --port 8000</code> is running</span>
+        </div>
+      )}
       <div className="page">
 
         {/* Dataset meta — only in CSV mode */}
