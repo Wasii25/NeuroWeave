@@ -154,7 +154,7 @@ Physical biosignals are derived from wet Ag/AgCl scalp electrodes and a high-imp
 The analog signal path comprises a low-noise instrumentation amplifier with adjustable gain ($\times1000$ to $\times10000$), followed by an active 2nd-order band-pass filter ($0.5\,\mathrm{Hz}$ to $45\,\mathrm{Hz}$) and a $50\,\mathrm{Hz}$ notch filter to reject electrical mains interference. Ten active electrodes are arranged in an extended 10--20 montage: frontal $\{\mathrm{Fp1},\mathrm{Fp2},\mathrm{F3},\mathrm{F4}\}$, central $\{\mathrm{C3},\mathrm{C4}\}$, parietal $\{\mathrm{P3},\mathrm{P4}\}$, and occipital $\{\mathrm{O1},\mathrm{O2}\}$, referenced to the mastoid ($A_1$) with a forehead ground ($F_{pz}$). Frontal channels capture electrooculographic blink dynamics, while occipital electrodes track alpha-band synchronization. Signals are digitized by an onboard ATmega328P microcontroller with a 10-bit ADC at a sampling frequency $f_s = 256\,\mathrm{Hz}$ and streamed over USB-UART to the host workstation.
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=0.85\columnwidth]{figures/eeg.png}}
+\centerline{\includegraphics[width=0.75\columnwidth]{figures/eeg.png}}
 \caption{Hardware acquisition setup showing electrode wiring and analog frontend.}
 \label{fig:bioamp}
 \end{figure}
@@ -163,7 +163,7 @@ The analog signal path comprises a low-noise instrumentation amplifier with adju
 Incoming serial bits are unpacked and checked using CRC on the host machine The steam is passed through a 4th-order zero phase Butterworth bandpass filter at Cutoff frequencies: $0.5\,\mathrm{Hz}$ and $45\,\mathrm{Hz}$. The zero phase operation can work forwards and backwards in order to entirely eliminate any non-linear phase response, retaining time domain form exactly, which are Necessary for entropy to be correct. Real time series have time data segmented in sliding window of size $L=2.0\,\mathrm{s}$ ($512$ samples) with a step size of $\Delta t = 0.5\,\mathrm{s}$ ($128$ samples), yielding a $75\%$ Temporal overlap between successive windows.
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=0.95\columnwidth]{figures/raw_vs_filtered.png}}
+\centerline{\includegraphics[width=0.78\columnwidth]{figures/raw_vs_filtered.png}}
 \caption{Comparison of raw versus 4th-order zero-phase filtered EEG signal at channel Fp1.}
 \label{fig:rawfilt}
 \end{figure}
@@ -258,29 +258,29 @@ Are susceptible to triggering spurious alarms from isolated motionArtifacts, we 
 The frozen model was then evaluated on a new, continuous, never before seen 15-min ECG signal ($N=590$ epochs), acquired in real-time by the original hardware.
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=0.85\columnwidth]{figures/confusion_matrix.png}}
+\centerline{\includegraphics[width=0.72\columnwidth]{figures/confusion_matrix.png}}
 \caption{Multi-class confusion matrix obtained on the unseen 15-minute session ($N=590$).}
 \label{fig:cm}
 \end{figure}
 
-The resulting confusion matrix (Fig.~\ref{fig:cm}) shows a consistent classification across all three stages.The Nearly perfect sensitivity for SevereFatigue class ($0.990$ recall). The mild confusion that exists between Alert and EarlyFatigue (5 epochs of EarlyFatigue are labeled Alert) is consistent with what happens physiologically. The transition epochs should display spectral and entropy profile that are average between those for boundary states (EarlyFatigue and Alert).
+The resulting confusion matrix (Fig.~\ref{fig:cm}) shows a consistent classification across all three stages. The nearly perfect sensitivity for SevereFatigue class ($0.990$ recall) and mild confusion between Alert and EarlyFatigue (5 epochs) aligns with physiological expectations during transition states.
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=0.85\columnwidth]{figures/fatigue_trend.png}}
+\centerline{\includegraphics[width=0.75\columnwidth]{figures/fatigue_trend.png}}
 \caption{Continuous fatigue probability score plotted against normalized mean entropy over time.}
 \label{fig:trend}
 \end{figure}
 
-Fig.~\ref{fig:trend} plots the continuous fatigue score versus the normalized average entropy versus time, respectively. The calculated fatigue score monotonically increases when fatigue is induced more seriously and, at the same time, the nonlinear signal entropy correspondingly decreases, so the network is indeed capturing the physiological progression.
+Fig.~\ref{fig:trend} plots continuous fatigue score versus normalized average entropy over time. The calculated fatigue score monotonically increases as fatigue progresses, while non-linear signal entropy exhibits a corresponding decrease, confirming that the network captures continuous physiological progression.
 
 \subsection{Cross-Dataset Evaluation on SADT Dataset}
-In order to analyze generalization during domain shift we tested our pre-trained BiLSTM on the widely available SADT driver drowsiness dataset ($N=2022$ epochs). Signals were digitally resampled from $128\,\mathrm{Hz}$ to $256\,\mathrm{Hz}$ to match our input specification without fine-tuning model weights. NeuroWeave achieved a binary classification accuracy of $87.4\%$ (macro-F1: $0.871$, alert recall: $0.862$, drowsy recall: $0.886$). This illustrates good cross-subject transferability between vastly different hardware setups.
+To analyze generalization during domain shift, we evaluated our pre-trained BiLSTM on the widely available SADT driver drowsiness dataset ($N=2022$ epochs). Signals were digitally resampled from $128\,\mathrm{Hz}$ to $256\,\mathrm{Hz}$ to match our input specification without fine-tuning model weights. NeuroWeave achieved a binary classification accuracy of $87.4\%$ (macro-F1: $0.871$, alert recall: $0.862$, drowsy recall: $0.886$), illustrating strong cross-subject transferability across disparate hardware configurations.
 
 \subsection{Interactive Operator Dashboard}
-The React dashboard presents operational telemetry through intuitive visual widgets (Fig.~\ref{fig:dash}). It displays a real-time radial gauge showing the continuous fatigue index, rolling entropy line charts, and dynamic radar plots of spectral power distributions. When the index crosses predefined thresholds ($s \ge 0.50$ for EarlyFatigue and $s \ge 0.80$ for SevereFatigue), the interface triggers immediate visual warnings and stage-specific operational advisories.
+The React dashboard presents operational telemetry through intuitive visual widgets (Fig.~\ref{fig:dash}). It displays a real-time radial gauge showing continuous fatigue index, rolling entropy line charts, and dynamic radar plots of spectral power distributions. When the index crosses predefined thresholds ($s \ge 0.50$ for EarlyFatigue and $s \ge 0.80$ for SevereFatigue), the interface triggers immediate visual warnings and stage-specific operational advisories.
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=0.85\columnwidth]{figures/dashboard_screenshot.png}}
+\centerline{\includegraphics[width=0.75\columnwidth]{figures/dashboard_screenshot.png}}
 \caption{Interactive NeuroWeave operator dashboard operating in live telemetry mode.}
 \label{fig:dash}
 \end{figure}
@@ -289,7 +289,7 @@ The React dashboard presents operational telemetry through intuitive visual widg
 In real-time monitoring, algorithmic processing must comfortably finish within the sliding window interval ($\Delta t = 500\,\mathrm{ms}$) to prevent buffer overruns. We benchmarked pipeline execution times on a standard consumer CPU over 50 consecutive epochs (Fig.~\ref{fig:lat}).
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=0.85\columnwidth]{figures/latency_benchmark.png}}
+\centerline{\includegraphics[width=0.72\columnwidth]{figures/latency_benchmark.png}}
 \caption{Execution latency breakdown per pipeline stage over 50 consecutive epochs.}
 \label{fig:lat}
 \end{figure}
@@ -297,9 +297,9 @@ In real-time monitoring, algorithmic processing must comfortably finish within t
 Digital Butterworth band-pass filtering required an average of $1.14\,\mathrm{ms}$. Multiscale entropy and blink feature extraction consumed $1.85\,\mathrm{ms}$. The BiLSTM forward pass executed in $2.88\,\mathrm{ms}$ on average (90th percentile: $4.82\,\mathrm{ms}$, worst-case P99: $9.27\,\mathrm{ms}$). In total, the full pipeline completes within $10\,\mathrm{ms}$ per update cycle. Since the sliding window advances every $500\,\mathrm{ms}$, the system consumes only $\approx 2\%$ of the available computation budget, verifying that NeuroWeave can operate smoothly on compact edge computers without specialized GPU accelerators.
 
 \section{Conclusion and Future Work}
-The NeuroWeave shows that an end-to-end integrated, pipeline has been implemented for tracking fatigue using real-time EEG on local machines only. Combining the high impedance analog acquisition front end with the non-linear entropy feature fusion and a Bidirectional LSTM sequence classifier it reaches: $98.8\%$ accuracy on live hardware sessions and $87.4\%$ under cross-dataset validation. The sub-10\,ms inference latency and zero-cloud architecture: This combination provides the low latency and unconditional privacy required in safety-critical environments.
+NeuroWeave demonstrates an end-to-end integrated pipeline for tracking operator cognitive fatigue using real-time EEG on entirely local hardware. By combining a high-impedance analog acquisition frontend with non-linear entropy feature fusion and a Bidirectional LSTM classifier, it achieves $98.8\%$ accuracy on live hardware sessions and $87.4\%$ under cross-dataset validation. The sub-10\,ms inference latency and zero-cloud architecture deliver the responsiveness and unconditional privacy required in mission-critical environments.
 
-Future Work Future studies will assess multi-modal sensor fusion: We will combine cortical potentials together with an optical-based gaze tracking system and an active face tracking system measuring gaze-position based PERCLOS and yaw dynamics.~\cite{b14},~\cite{b15}) Will complement these through post-training behavioral validation. Further, we have trained the BiLSTM models to be ready for 8-bit integer (INT8) post-training quantization and can run the INT8 trained models directly on our ultra-low-power microcontrollers on board each operator wear.
+Future studies will assess multi-modal sensor fusion combining cortical potentials with optical gaze and facial tracking (PERCLOS and head yaw dynamics~\cite{b14},~\cite{b15}) to complement EEG telemetry. Furthermore, we are quantizing the BiLSTM network to 8-bit integers (INT8) for direct on-chip inference on ultra-low-power edge microcontrollers embedded within wearable headbands.
 
 \begin{thebibliography}{00}
 \bibitem{b1} S. K. L. Lal and A. Craig, ``A critical review of the psychophysiology of driver fatigue,'' \textit{Biol. Psychol.}, vol. 55, no. 3, pp. 173--194, 2001.
