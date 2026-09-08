@@ -17,3 +17,8 @@ paper/eval_outputs/archive_cnt/cache_fast.npz
 Thumbs.db
 .venv/
 venv/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.log

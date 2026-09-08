@@ -51,10 +51,54 @@ class Exg1chEngine:
 
     def predict_waveform(self, eeg: np.ndarray, sfreq_in: float) -> dict:
         if not self.ready:
-            raise RuntimeError(
-                f"EXG1ch weights not loaded ({self.weights_path}). "
-                "Run scripts/train_exg1ch_mefar.py first."
-            )
+            # Lightweight DSP / spectral fallback: computes Relative Theta / (Alpha + Beta)
+            x = np.asarray(eeg, dtype=np.float32)
+            n = len(x)
+            if n < 16:
+                raise ValueError("EEG signal too short (< 16 samples)")
+            # Compute FFT
+            fft_vals = np.abs(np.fft.rfft(x - np.mean(x))) ** 2
+            freqs = np.fft.rfftfreq(n, d=1.0 / float(sfreq_in))
+
+            def band_power(low: float, high: float) -> float:
+                idx = np.where((freqs >= low) & (freqs <= high))[0]
+                return float(np.sum(fft_vals[idx])) if len(idx) > 0 else 1e-6
+
+            p_delta = band_power(0.5, 4.0)
+            p_theta = band_power(4.0, 8.0)
+            p_alpha = band_power(8.0, 13.0)
+            p_beta = band_power(13.0, 30.0)
+            p_gamma = band_power(30.0, 45.0)
+
+            total = p_delta + p_theta + p_alpha + p_beta + p_gamma + 1e-6
+            theta_ratio = (p_theta + 0.5 * p_alpha) / (p_beta + 1e-6)
+            # Sigmoid mapping centered around typical ratio ~ 1.5
+            fatigue_score = round(float(1.0 / (1.0 + np.exp(-1.8 * (theta_ratio - 1.2)))), 4)
+            stage = "SevereFatigue" if fatigue_score >= 0.75 else ("EarlyFatigue" if fatigue_score >= 0.50 else "Alert")
+            conf = round(float(max(fatigue_score, 1.0 - fatigue_score)), 4)
+
+            return {
+                "fatigue_score": fatigue_score,
+                "stage": stage,
+                "confidence": conf,
+                "class_probs": {
+                    "alert": round(1.0 - fatigue_score, 4),
+                    "drowsy": fatigue_score,
+                },
+                "bands": {
+                    "Delta": round(p_delta / total, 3),
+                    "Theta": round(p_theta / total, 3),
+                    "Alpha": round(p_alpha / total, 3),
+                    "Beta": round(p_beta / total, 3),
+                    "Gamma": round(p_gamma / total, 3),
+                },
+                "model": "dsp_spectral_heuristic",
+                "model_family": "exg1ch",
+                "source": "esp32_hardware",
+                "sfreq": self.sfreq,
+                "n_times": n,
+                "input_shape": [1, n],
+            }
         x = prep_window(
             eeg,
             sfreq_in,

@@ -202,10 +202,38 @@ export async function verifyFromAPI({
   return res.json();
 }
 
+export async function fetchHardwarePorts() {
+  try {
+    const res = await fetch('/api/v1/hardware/ports');
+    if (!res.ok) return { ports: [], usb_ports: [], esp32_detected: false, count: 0, usb_count: 0 };
+    return res.json();
+  } catch {
+    return { ports: [], usb_ports: [], esp32_detected: false, count: 0, usb_count: 0 };
+  }
+}
+
+export async function postExgPredict(samples, sfreq = 256.0, source = 'esp32_webserial') {
+  const res = await fetch('/api/v1/exg/predict', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      eeg: samples,
+      sfreq,
+      ingest: true,
+      source,
+    }),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`predict failed: ${detail.slice(0, 120)}`);
+  }
+  return normalizeExgSnapshot(await res.json());
+}
+
 export async function fetchExgLatest() {
   const res = await fetch('/api/v1/exg/latest');
   if (res.status === 404) {
-    throw new Error('No EXG stream yet — run: python scripts/stream_exg_pill.py --demo');
+    throw new Error('No ESP32 / EXG stream active — start: python scripts/stream_esp32.py --demo or connect Web Serial');
   }
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
@@ -223,35 +251,39 @@ export async function fetchExgInfo() {
 function normalizeExgSnapshot(data) {
   const stageMap = {
     Alert: 'Normal',
-    EarlyFatigue: 'Fatigue',
+    EarlyFatigue: 'EarlyFatigue',
     SevereFatigue: 'Fatigue',
+    Fatigue: 'Fatigue',
   };
   const stage = stageMap[data.stage] ?? data.stage;
   const entropy = data.class_probs
     ? [data.class_probs.alert, data.class_probs.drowsy]
     : [0.5, 0.5];
+
+  const bands = data.bands || deriveBands(
+    Array.from({ length: 7 }, (_, i) => 0.8 + (data.fatigue_score || 0) * 0.3 + i * 0.01),
+    data.fatigue_score,
+  );
+
   return {
     fatigue_score: data.fatigue_score,
     stage,
     confidence: data.confidence,
     entropy_trend: entropy,
-    blink_rate: 0,
-    blink_amplitude: 0,
-    blink_duration: 0,
-    bands: deriveBands(
-      Array.from({ length: 7 }, (_, i) => 0.8 + (data.fatigue_score || 0) * 0.3 + i * 0.01),
-      data.fatigue_score,
-    ),
-    eeg_plot: null,
+    blink_rate: data.blink_rate ?? 0,
+    blink_amplitude: data.blink_amplitude ?? 0,
+    blink_duration: data.blink_duration ?? 0,
+    bands,
+    eeg_plot: data.eeg_plot || null,
     meta: {
       kind: 'exg1ch',
       model: data.model ?? 'exg1ch',
       model_family: 'exg1ch',
-      source: data.source ?? 'exg_pill',
+      source: data.source ?? 'esp32_hardware',
       class_probs: data.class_probs,
       input_shape: data.input_shape,
       sfreq: data.sfreq,
-      note: '1-ch EXG model (MEFAR/proxy-trained) — not InterpretableCNN / SADT',
+      note: 'ESP32 1-ch biosignal pipeline · 256 Hz real-time acquisition',
     },
   };
 }

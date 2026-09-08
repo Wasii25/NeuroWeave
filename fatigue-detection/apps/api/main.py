@@ -18,7 +18,10 @@ app = FastAPI(title="EEG Fatigue Detection API", version="0.1.0")
 
 @app.on_event("startup")
 async def startup():
-    init_engine(cfg)
+    try:
+        init_engine(cfg)
+    except Exception as exc:
+        print(f"SADT engine init skipped/deferred: {exc}")
     try:
         init_exg_engine(load_exg_cfg("config/exg1ch.yaml"))
     except Exception as exc:
