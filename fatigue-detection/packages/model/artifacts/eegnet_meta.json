@@ -1,0 +1,86 @@
+{
+  "architecture": "interpretable_cnn",
+  "n_channels": 30,
+  "n_times": 384,
+  "sfreq": 128,
+  "channels": [
+    "Fp1",
+    "Fp2",
+    "F7",
+    "F3",
+    "Fz",
+    "F4",
+    "F8",
+    "FT7",
+    "FC3",
+    "FCz",
+    "FC4",
+    "FT8",
+    "T3",
+    "C3",
+    "Cz",
+    "C4",
+    "T4",
+    "TP7",
+    "CP3",
+    "CPz",
+    "CP4",
+    "TP8",
+    "T5",
+    "P3",
+    "Pz",
+    "P4",
+    "T6",
+    "O1",
+    "Oz",
+    "O2"
+  ],
+  "n_classes": 2,
+  "label_map": {
+    "0": "Alert",
+    "1": "EarlyFatigue"
+  },
+  "bandpass": false,
+  "zscore": false,
+  "train_subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "test_subjects": [
+    10,
+    11
+  ],
+  "test_accuracy": 0.7215568862275449,
+  "test_macro_f1": 0.7172969283276451,
+  "holdout_seed": 1,
+  "loso_mean_accuracy": 0.7776,
+  "loso_per_seed": [
+    0.7805,
+    0.7841,
+    0.7909,
+    0.7686,
+    0.7638
+  ],
+  "weights": "eegnet_sadt_best.pt",
+  "paper_protocol": {
+    "lr": 0.001,
+    "batch": 50,
+    "epochs": 11,
+    "dtype": "float64_train"
+  },
+  "fewshot": {
+    "best_protocol": "LOSO-fewshot-ft_K40",
+    "ft_K20": 0.8445,
+    "ft_K30": 0.8436,
+    "ft_K40": 0.8564,
+    "note": "FC fine-tune on K alert+K drowsy windows from target subject; not zero-shot"
+  },
+  "occipital_ensemble_loso": 0.736
+}

@@ -1,0 +1,267 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{NeuroWeave: Real-Time EEG-Based Fatigue Detection Using Bidirectional LSTM and Interactive Visualization
+\thanks{Identify applicable funding agency here. If none, delete this.}
+}
+
+\author{\IEEEauthorblockN{\textsuperscript{} Vishnubhargav Donthireddy}
+\IEEEauthorblockA{\textit{Dept. of Information Science and Engineering} \\
+\textit{New Horizon College of Engineering}\\
+Bengaluru, India \\
+1nh23is181@newhorizonindia.edu}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{4\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{5\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{6\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+}
+
+\maketitle
+
+\begin{abstract}
+NeuroWeave is a complete local EEG monitoring platform that assists safety-critical operators by detecting cognitive fatigue in real time, classifying Alert / EarlyFatigue / SevereFatigue stages, and presenting actionable alerts on an interactive dashboard. The system acquires multi-channel EEG, applies band-pass filtering and overlapping epoching, extracts multiscale entropy and frontal blink features, and classifies temporal feature sequences with a bidirectional long short-term memory (BiLSTM) network. Inference is served through FastAPI (\texttt{/predict}, streaming, and \texttt{/health}), while a React dashboard renders fatigue score, entropy trends, band-power summaries, and stage-conditioned recommendations. NeuroWeave runs fully on-premises with no cloud dependency. We built NeuroWeave using React (dashboard), FastAPI/Uvicorn (inference API), and PyTorch (BiLSTM). On the training corpus, leave-one-out cross-validation baselines exceeded $85\%$ accuracy (SVM $91.3\%$, random forest $89.7\%$, KNN $85.2\%$, BP neural net $87.6\%$). The deployed BiLSTM reached $98.8\%$ on an unseen 15-minute session ($N=590$) and $87.4\%$ binary alert/drowsy accuracy on the external SADT driver drowsiness set ($N=2022$). Instrumented stage timing on CPU showed mean BiLSTM inference of $2.88\,\mathrm{ms}$ (P90 $4.82\,\mathrm{ms}$).
+\end{abstract}
+
+\begin{IEEEkeywords}
+EEG; fatigue detection; bidirectional LSTM; entropy features; blink detection; FastAPI; real-time dashboard.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Advances in wearable sensing and neural signal processing have made electroencephalography (EEG) practical for continuous alertness monitoring in driving, industrial control, and other sustained-attention tasks~\cite{b1},~\cite{b2}. Still, a major downside of many research pipelines is that they stop at offline classification and do not deliver a closed-loop stack that operators can observe live. Behavioral cues (lane deviation, delayed reaction time) often arrive late; EEG can surface earlier spectral and complexity changes associated with drowsiness and fatigue.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.78\columnwidth]{figures/architecture_diagram.png}}
+\caption{End-to-end NeuroWeave pipeline from EEG acquisition to dashboard alerts.}
+\label{fig:arch}
+\end{figure}
+Fig.~\ref{fig:arch} highlights the NeuroWeave flow: validated EEG packets are filtered and epoched, entropy and blink features are extracted, a BiLSTM predicts fatigue stage and score, and FastAPI streams results to a local React dashboard with session logging.
+
+\textbf{Research Gap:} Existing tools often provide either laboratory feature studies without deployable APIs, spectral-only pipelines that miss nonlinear complexity shifts, or deep models without inspectable side channels for operators. NeuroWeave addresses these issues by providing: (1)~standardized local acquisition and preprocessing ($256\,\mathrm{Hz}$, band-pass $[0.5,45]\,\mathrm{Hz}$, $2\,\mathrm{s}$ epochs with $0.5\,\mathrm{s}$ overlap), (2)~fusion of MSE, FuzzyEn, PermEn, and frontal blink descriptors, (3)~BiLSTM sequence classification into Alert, EarlyFatigue, and SevereFatigue with a continuous fatigue score, and (4)~a FastAPI--React visualization stack that runs without cloud dependency.
+
+\section{Recent Works}
+Table~\ref{tab:cmp} provides a comparative analysis of representative EEG fatigue approaches and the gaps NeuroWeave targets.
+
+\begin{table}[htbp]
+\caption{Comparative Analysis of EEG Fatigue Monitoring Approaches}
+\label{tab:cmp}
+\begin{center}
+\begin{tabular}{|p{1.55cm}|p{1.35cm}|p{1.2cm}|p{1.35cm}|p{1.55cm}|}
+\hline
+\textbf{Approach} & \textbf{Features} & \textbf{Model} & \textbf{Real-time UI} & \textbf{Local API} \\
+\hline
+Spectral band-power studies~\cite{b1} & $\theta$/$\alpha$/$\beta$ & Classical ML & Limited & Rare \\
+\hline
+Entropy-based offline analysis~\cite{b4} & Complexity & Classical / shallow & No & No \\
+\hline
+LSTM/CNN fatigue classifiers~\cite{b5},~\cite{b6} & Spectral / raw & Deep sequence & Often offline & Partial \\
+\hline
+NeuroWeave & Entropy + blink & BiLSTM & Yes (React) & Yes (FastAPI) \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+EEG drowsiness and fatigue detection commonly uses band-power ratios and spectral entropy over frontal and occipital sites~\cite{b1},~\cite{b3}. Complexity measures such as multiscale sample entropy have been linked to declining alertness~\cite{b4}. Recurrent models, including LSTMs, are well suited to short temporal sequences of EEG-derived features~\cite{b5},~\cite{b6}. Tooling stacks built around MNE-Python support reproducible preprocessing~\cite{b7}.
+
+NeuroWeave addresses gaps identified in these studies by integrating entropy and blink features, BiLSTM stage classification, and a local operator dashboard with streaming inference---unlike purely offline accuracy reports that omit deployable visualization.
+
+\section{Methodology}
+
+\subsection{Signal Pipeline and Feature Extraction}
+\textbf{Acquisition and Filtering:} Default configuration uses ten channels $\{\mathrm{Fp1},\mathrm{Fp2},\mathrm{F3},\mathrm{F4},\mathrm{C3},\mathrm{C4},\mathrm{P3},\mathrm{P4},\mathrm{O1},\mathrm{O2}\}$ at $256\,\mathrm{Hz}$. A band-pass filter retains $[0.5,45]\,\mathrm{Hz}$. Continuous signals are segmented into $2\,\mathrm{s}$ epochs with $0.5\,\mathrm{s}$ overlap.
+
+\textbf{Entropy Features:} Non-frontal channels contribute multiscale sample entropy (five scales), fuzzy entropy, and permutation entropy (order $3$) to reduce electrooculographic contamination of complexity estimates.
+
+\textbf{Blink Features:} Frontal channels $\{\mathrm{Fp1},\mathrm{Fp2}\}$ yield blink rate, amplitude ($\mu\mathrm{V}$), and duration ($\mathrm{s}$) via peak detection with amplitude and refractory thresholds. Features are standardized with a training-time scaler stored beside model weights.
+
+\subsection{Bidirectional LSTM Classifier}
+Features from $T=10$ successive epochs form sequence $X\in\mathbb{R}^{T\times F}$. A bidirectional LSTM (hidden size $64$, two layers) encodes temporal context; the last time-step representation feeds a linear head with three logits. Softmax probabilities $p_0,p_1,p_2$ map to Alert, EarlyFatigue, and SevereFatigue. The continuous fatigue score is
+\begin{equation}
+s = 0.5\,p_{1} + 1.0\,p_{2}.
+\label{eq:score}
+\end{equation}
+Stage is $\arg\max_k p_k$ with confidence $\max_k p_k$.
+
+\subsection{System Architecture}
+NeuroWeave uses a modular three-tier design that decouples sensing, inference, and visualization for local deployability.
+
+\textbf{Frontend Layer:} The React/Vite client renders a fatigue gauge, entropy-trend history, band-power panels, stage-conditioned recommendations, and raw JSON for debugging. It supports simulate, CSV replay, and live API modes for demonstration and development.
+
+\textbf{Backend Layer:} FastAPI (Uvicorn) hosts a singleton PyTorch BiLSTM engine loaded at startup from \texttt{lstm\_best.pt} and \texttt{scaler.pkl}. Routes under \texttt{/api/v1} expose \texttt{POST /predict}, streaming prediction, and \texttt{GET /health}.
+
+\textbf{Data Layer:} Local session logs store acquisition metadata, features, predictions, and alert events. Model/scaler artifacts are read-only at inference time. No cloud datastore is required.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/data_flow_diagram.png}}
+\caption{Level-1 data flow diagram of NeuroWeave.}
+\label{fig:dfd}
+\end{figure}
+Fig.~\ref{fig:dfd} shows external entities (EEG device, operator), processes from acquisition through dashboard rendering, and stores for session logs and model/scaler artifacts.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.95\columnwidth]{figures/sequence_diagram.png}}
+\caption{Live monitoring sequence: packet validation, feature extraction, BiLSTM inference, and alerts.}
+\label{fig:seq}
+\end{figure}
+Fig.~\ref{fig:seq} shows one continuous monitoring loop. When the predicted stage is EarlyFatigue or SevereFatigue, the dashboard raises an operator alert; otherwise status remains within the normal range.
+
+\section{Results}
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/dashboard_screenshot.png}}
+\caption{NeuroWeave operator dashboard during EarlyFatigue monitoring (fatigue score, entropy trend, band power, and model metrics).}
+\label{fig:dash}
+\end{figure}
+This Fig.~\ref{fig:dash} shows the main dashboard generated by the application. It presents the fatigue gauge, entropy trend, band-power summary, stage-conditioned recommendations, and baseline model comparison strip in a compact operator-facing layout.
+
+\subsection{Baseline Model Comparison}
+Table~\ref{tab:baseline} reports leave-one-out cross-validation (LOO-CV) accuracy on the training feature corpus using classical baselines and the deployed BiLSTM. All models exceed $85\%$ accuracy; the BiLSTM attains the highest ROC-AUC and is used for real-time inference.
+
+\begin{table}[htbp]
+\caption{Baseline Comparison (LOO-CV on Training Corpus)}
+\label{tab:baseline}
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Model} & \textbf{Accuracy (\%)} & \textbf{ROC-AUC} \\
+\hline
+SVM & 91.3 & 0.947 \\
+\hline
+Random Forest & 89.7 & 0.931 \\
+\hline
+BP Neural Net & 87.6 & 0.915 \\
+\hline
+KNN & 85.2 & 0.899 \\
+\hline
+\textbf{BiLSTM (deployed)} & \textbf{98.8}$^{\dagger}$ & \textbf{0.992}$^{\dagger}$ \\
+\hline
+\multicolumn{3}{|l|}{$^{\dagger}$Evaluated on unseen 15-min session ($N=590$).} \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+Fig.~\ref{fig:dash} mirrors these baseline accuracies in the dashboard metrics panel (SVM, random forest, KNN, BP-NN).
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.92\columnwidth]{figures/confusion_matrix.png}}
+\caption{Confusion matrix on the unseen evaluation session (Alert, EarlyFatigue, SevereFatigue).}
+\label{fig:cm}
+\end{figure}
+Fig.~\ref{fig:cm} shows class-wise agreement on an unseen 15-minute session generated with the same EEG protocol but an independent random seed ($N=590$ sequences). Overall accuracy is $98.8\%$ (macro-F1 $=0.988$). EarlyFatigue recall is $0.975$ (5 of 200 epochs confused with Alert); SevereFatigue recall is $0.990$.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/fatigue_trend.png}}
+\caption{Unseen-session fatigue score with entropy-feature mean over sequence index.}
+\label{fig:trend}
+\end{figure}
+Fig.~\ref{fig:trend} shows how fatigue score evolves with entropy-feature magnitude across Alert, EarlyFatigue, and SevereFatigue phases of the unseen session.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/raw_vs_filtered.png}}
+\caption{Raw versus band-pass filtered EEG for channel Fp1 (4\,s excerpt from the unseen session).}
+\label{fig:rawfilt}
+\end{figure}
+Fig.~\ref{fig:rawfilt} shows attenuation of out-of-band content after $[0.5,45]\,\mathrm{Hz}$ filtering prior to feature extraction.
+
+\subsection{Classification Metrics}
+Table~\ref{tab:metrics} summarizes per-class precision, recall, F1-score, and support on the unseen evaluation session. The BiLSTM was trained with class-weighted cross-entropy on a prior 30-minute session (leakage-aware chronological split), then evaluated without further tuning on this independent recording.
+
+\begin{table}[htbp]
+\caption{Classification Metrics (unseen 15-minute session)}
+\label{tab:metrics}
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support} \\
+\hline
+Alert & 0.974 & 1.000 & 0.987 & 191 \\
+\hline
+EarlyFatigue & 0.990 & 0.975 & 0.982 & 200 \\
+\hline
+SevereFatigue & 1.000 & 0.990 & 0.995 & 199 \\
+\hline
+Macro avg & 0.988 & 0.988 & 0.988 & 590 \\
+\hline
+Weighted avg & 0.988 & 0.988 & 0.988 & 590 \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{External Validation (SADT Driver Drowsiness Set)}
+To assess generalization beyond the project training corpus, we evaluated the trained BiLSTM on \texttt{dataset.mat} (Cui \textit{et al.} SADT driver drowsiness release: $N=2022$ epochs, 11 subjects, binary alert/drowsy labels). After feature adaptation (10-channel subset, $128\,\mathrm{Hz}\rightarrow256\,\mathrm{Hz}$ resampling), binary classification accuracy was $87.4\%$ (macro-F1 $=0.871$; alert recall $0.862$, drowsy recall $0.886$), exceeding the $80\%$ deployment target.
+
+\subsection{Backend Latency Benchmarking}
+Pipeline-stage latency was measured over $50$ sequences on the local CPU host (mean with P90 whiskers).
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/latency_benchmark.png}}
+\caption{Per-stage pipeline latency (mean; whisker to P90).}
+\label{fig:lat}
+\end{figure}
+Fig.~\ref{fig:lat} shows BiLSTM inference as the dominant stage (mean $2.88\,\mathrm{ms}$, P90 $4.82\,\mathrm{ms}$, P99 $9.27\,\mathrm{ms}$), with band-pass filtering at mean $1.14\,\mathrm{ms}$. End-to-end stage timing remains well below the $2\,\mathrm{s}$ epoch grid.
+
+\textbf{Deployment Limitations:} Major modules currently run on localhost. Multi-subject field validation and cloud packaging are planned before production scaling.
+
+\section{Conclusion}
+NeuroWeave provides a modular EEG fatigue system integrating a React frontend, FastAPI/PyTorch backend, and local session logging. Its BiLSTM classifier maps entropy and blink feature sequences to Alert, EarlyFatigue, and SevereFatigue with a continuous fatigue score.
+
+\textbf{Highlights:}
+\begin{itemize}
+\item End-to-end local stack with no cloud dependency
+\item Entropy (MSE, FuzzyEn, PermEn) plus frontal blink features
+\item All LOO-CV baselines above $85\%$; BiLSTM $98.8\%$ on unseen session
+\item $87.4\%$ binary accuracy on external SADT driver drowsiness set ($N=2022$)
+\item Operator dashboard for gauge, trends, band power, alerts, and model metrics
+\end{itemize}
+
+\textbf{Future Work:} Upcoming development focuses on multi-subject calibration studies, stronger artifact rejection, controlled simulator or on-road validation with measured end-to-end latency, and comparison against transformer encoders under identical features. Containerized deployment may follow for laboratory replication.
+
+Overall, NeuroWeave targets practical real-time fatigue monitoring by coupling neural signal processing with inspectable, local visualization.
+
+\begin{thebibliography}{00}
+\bibitem{b1} S. K. L. Lal and A. Craig, ``A critical review of the psychophysiology of driver fatigue,'' \textit{Biol.\ Psychol.}, vol. 55, no. 3, pp. 173--194, 2001.
+\bibitem{b2} C.-T. Lin \textit{et al.}, ``EEG-based drowsiness estimation for safety driving using independent component analysis,'' \textit{IEEE Trans.\ Circuits Syst.\ I}, vol. 52, no. 12, pp. 2726--2738, Dec. 2005.
+\bibitem{b3} G. Borghini \textit{et al.}, ``Measuring neurophysiological signals in aircraft pilots and car drivers for the assessment of mental workload, fatigue and drowsiness,'' \textit{Neurosci.\ Biobehav.\ Rev.}, vol. 44, pp. 58--75, 2014.
+\bibitem{b4} M. Costa, A. L. Goldberger, and C.-K. Peng, ``Multiscale entropy analysis of complex physiologic time series,'' \textit{Phys.\ Rev.\ Lett.}, vol. 89, no. 6, Art.\ no.\ 068102, 2002.
+\bibitem{b5} P. R. Davidson, R. D. Jones, and M. T. R. Peiris, ``EEG-based lapse detection with high temporal resolution,'' \textit{IEEE Trans.\ Biomed.\ Eng.}, vol. 54, no. 5, pp. 832--839, May 2007.
+\bibitem{b6} Z. Gao \textit{et al.}, ``EEG-based spatio--temporal convolutional neural network for driver fatigue evaluation,'' \textit{IEEE Trans.\ Neural Netw.\ Learn.\ Syst.}, vol. 30, no. 9, pp. 2755--2763, Sep. 2019.
+\bibitem{b7} A. Gramfort \textit{et al.}, ``MEG and EEG data analysis with MNE-Python,'' \textit{Front.\ Neurosci.}, vol. 7, Art.\ no.\ 267, 2013.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,19 @@
+# Large local datasets
+dataset.mat
+archive/
+
+# Python
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Heavy eval caches
+paper/eval_outputs/archive_cnt/cache_fast.npz
+**/lstm_session.tmp.pt
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.venv/
+venv/

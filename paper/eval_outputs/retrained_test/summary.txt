@@ -1,0 +1,13 @@
+Retrained on 30-min session (leakage-aware split)
+Test accuracy: 1.0000
+
+               precision    recall  f1-score   support
+
+        Alert     1.0000    1.0000    1.0000        43
+ EarlyFatigue     1.0000    1.0000    1.0000        43
+SevereFatigue     1.0000    1.0000    1.0000        44
+
+     accuracy                         1.0000       130
+    macro avg     1.0000    1.0000    1.0000       130
+ weighted avg     1.0000    1.0000    1.0000       130
+

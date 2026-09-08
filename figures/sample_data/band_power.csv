@@ -1,0 +1,5 @@
+timestamp,theta_power,alpha_power,beta_power,focus_score
+# SAMPLE DATA — REPLACE with rolling-window band-power + focus outputs from a real session (delete this comment line before use)
+2026-01-01T10:00:00.000,2.10,1.40,0.80,78.0
+2026-01-01T10:00:01.000,2.25,1.35,0.75,74.5
+2026-01-01T10:00:02.000,2.60,1.10,0.55,52.0

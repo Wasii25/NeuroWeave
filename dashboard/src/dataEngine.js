@@ -143,46 +143,167 @@ export function parseCSVRow(row) {
 }
 
 // ── Live API mode ──────────────────────────────────────────────────────────
-// Calls your FastAPI POST /api/v1/predict with a random EEG window.
-// In production, replace the random window with real device samples.
+// GET /api/v1/demo/predict — real SADT window through InterpretableCNN.
+// Caller can pick source_id, fixed index (deterministic), and label filter.
 
-const API_CHANNELS = ['Fp1','Fp2','F3','F4','C3','C4','P3','P4','O1','O2'];
-
-function randomEEGWindow() {
-  // 10 channels × 512 samples of gaussian noise in μV
-  // Replace this with real device buffer when hardware is connected
-  return Array.from({ length: 10 }, () =>
-    Array.from({ length: 512 }, () => (Math.random() - 0.5) * 20)
-  );
+export async function listDemoSources() {
+  const res = await fetch('/api/v1/demo/sources');
+  if (!res.ok) throw new Error(`sources ${res.status}`);
+  return res.json();
 }
 
-export async function fetchFromAPI() {
-  const res = await fetch('/api/v1/predict', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      eeg_window: randomEEGWindow(),
-      channel_names: API_CHANNELS,
-      sfreq: 256,
-    }),
-  });
-  if (!res.ok) throw new Error(`API error ${res.status}`);
-  const data = await res.json();
+export async function uploadDemoSource(file) {
+  const body = new FormData();
+  body.append('file', file);
+  const res = await fetch('/api/v1/demo/upload', { method: 'POST', body });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`upload failed ${res.status}: ${detail.slice(0, 160)}`);
+  }
+  return res.json();
+}
 
-  // normalise stage name — API returns 'Alert' but dashboard uses 'Normal'
-  const stageMap = { Alert: 'Normal', EarlyFatigue: 'EarlyFatigue', SevereFatigue: 'Fatigue' };
+export async function fetchFromAPI({
+  source = 'dataset_mat',
+  label = 'random',
+  index = null,
+} = {}) {
+  const q = new URLSearchParams({ label });
+  if (source) q.set('source', source);
+  if (index !== null && index !== '' && Number.isFinite(Number(index))) {
+    q.set('index', String(Number(index)));
+  }
+  const res = await fetch(`/api/v1/demo/predict?${q}`);
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`API error ${res.status}${detail ? `: ${detail.slice(0, 160)}` : ''}`);
+  }
+  const data = await res.json();
+  return normalizeApiSnapshot(data);
+}
+
+export async function verifyFromAPI({
+  source = 'dataset_mat',
+  index,
+  expect_window_sha256,
+  expect_fatigue_score,
+}) {
+  const q = new URLSearchParams({
+    source,
+    index: String(index),
+  });
+  if (expect_window_sha256) q.set('expect_window_sha256', expect_window_sha256);
+  if (expect_fatigue_score != null) q.set('expect_fatigue_score', String(expect_fatigue_score));
+  const res = await fetch(`/api/v1/demo/verify?${q}`);
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`verify failed ${res.status}: ${detail.slice(0, 160)}`);
+  }
+  return res.json();
+}
+
+export async function fetchExgLatest() {
+  const res = await fetch('/api/v1/exg/latest');
+  if (res.status === 404) {
+    throw new Error('No EXG stream yet — run: python scripts/stream_exg_pill.py --demo');
+  }
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`EXG API ${res.status}${detail ? `: ${detail.slice(0, 160)}` : ''}`);
+  }
+  return normalizeExgSnapshot(await res.json());
+}
+
+export async function fetchExgInfo() {
+  const res = await fetch('/api/v1/exg/info');
+  if (!res.ok) throw new Error(`exg/info ${res.status}`);
+  return res.json();
+}
+
+function normalizeExgSnapshot(data) {
+  const stageMap = {
+    Alert: 'Normal',
+    EarlyFatigue: 'Fatigue',
+    SevereFatigue: 'Fatigue',
+  };
+  const stage = stageMap[data.stage] ?? data.stage;
+  const entropy = data.class_probs
+    ? [data.class_probs.alert, data.class_probs.drowsy]
+    : [0.5, 0.5];
   return {
-    ...data,
-    stage: stageMap[data.stage] ?? data.stage,
-    // dashboard expects a bands object — derive rough values from entropy trend
-    bands: deriveBands(data.entropy_trend, data.fatigue_score),
-    meta: null,
+    fatigue_score: data.fatigue_score,
+    stage,
+    confidence: data.confidence,
+    entropy_trend: entropy,
+    blink_rate: 0,
+    blink_amplitude: 0,
+    blink_duration: 0,
+    bands: deriveBands(
+      Array.from({ length: 7 }, (_, i) => 0.8 + (data.fatigue_score || 0) * 0.3 + i * 0.01),
+      data.fatigue_score,
+    ),
+    eeg_plot: null,
+    meta: {
+      kind: 'exg1ch',
+      model: data.model ?? 'exg1ch',
+      model_family: 'exg1ch',
+      source: data.source ?? 'exg_pill',
+      class_probs: data.class_probs,
+      input_shape: data.input_shape,
+      sfreq: data.sfreq,
+      note: '1-ch EXG model (MEFAR/proxy-trained) — not InterpretableCNN / SADT',
+    },
+  };
+}
+
+function normalizeApiSnapshot(data) {
+  const stageMap = {
+    Alert: 'Normal',
+    EarlyFatigue: 'Fatigue',
+    SevereFatigue: 'Fatigue',
+  };
+  const stage = stageMap[data.stage] ?? data.stage;
+  const entropy = Array.isArray(data.entropy_trend) && data.entropy_trend.length
+    ? data.entropy_trend
+    : Array.from({ length: 7 }, () => 1.2);
+
+  return {
+    fatigue_score: data.fatigue_score,
+    stage,
+    confidence: data.confidence,
+    entropy_trend: entropy,
+    blink_rate: data.blink_rate ?? 0,
+    blink_amplitude: data.blink_amplitude ?? 0,
+    blink_duration: data.blink_duration ?? 0,
+    bands: deriveBands(entropy, data.fatigue_score),
+    eeg_plot: data.eeg_plot || null,
+    meta: {
+      kind: 'sadt',
+      model: data.model ?? 'InterpretableCNN',
+      subject_id: data.subject_id,
+      window_index: data.window_index,
+      ground_truth: data.ground_truth,
+      ground_truth_int: data.ground_truth_int,
+      correct: data.correct,
+      input_shape: data.input_shape,
+      sfreq: data.sfreq,
+      source_id: data.source_id,
+      source_label: data.source_label,
+      source_path: data.source_path,
+      deterministic: data.deterministic,
+      latency_ms: data.latency_ms,
+      verification: data.verification,
+      checks: data.checks,
+      verified: data.verified,
+      class_probs: data.class_probs,
+      bn_online_fixed: data.bn_online_fixed,
+      label_not_used_as_input: data.label_not_used_as_input,
+    },
   };
 }
 
 function deriveBands(entropy_trend, fatigue_score) {
-  // Rough heuristic until your API exposes band power directly
-  const avgEnt = entropy_trend.reduce((a, b) => a + b, 0) / entropy_trend.length;
+  const avgEnt = entropy_trend.reduce((a, b) => a + b, 0) / (entropy_trend.length || 1);
   const norm = Math.max(0, Math.min(1, avgEnt / 2.5));
   return {
     Delta: parseFloat((0.3 + fatigue_score * 0.3).toFixed(2)),
@@ -193,9 +314,10 @@ function deriveBands(entropy_trend, fatigue_score) {
   };
 }
 
+/** InterpretableCNN on Cui SADT — measured protocols (not legacy SVM strip). */
 export const MODEL_METRICS = {
-  svm:  { acc: 91.3, roc: 0.947 },
-  rf:   { acc: 89.7, roc: 0.931 },
-  knn:  { acc: 85.2, roc: 0.899 },
-  bp:   { acc: 87.6, roc: 0.915 },
+  zeroshot_loso: { acc: 77.8, label: 'Zero-shot LOSO', note: '5-seed mean' },
+  fewshot_k40:   { acc: 85.6, label: 'Few-shot K=40', note: '40/class adapt' },
+  occipital:     { acc: 73.6, label: 'Oz+O1+O2 ens.', note: 'LOSO ablation' },
+  holdout:       { acc: 72.2, label: 'Holdout 10+11', note: 'subjects held out' },
 };

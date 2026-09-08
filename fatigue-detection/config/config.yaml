@@ -1,4 +1,4 @@
-# ── signal ──────────────────────────────────────────────────────────
+# ── signal (legacy BiLSTM / continuous stream path) ─────────────────
 eeg:
   sfreq: 256          # Hz — change to your device's sampling rate
   channels_all: ["Fp1","Fp2","F3","F4","C3","C4","P3","P4","O1","O2"]
@@ -7,7 +7,7 @@ eeg:
   epoch_length_s: 2
   epoch_overlap_s: 0.5
 
-# ── feature extraction ──────────────────────────────────────────────
+# ── feature extraction (BiLSTM path) ────────────────────────────────
 entropy:
   use: ["MSE", "FuzzyEn", "PermEn"]
   mse_scales: 5
@@ -18,13 +18,29 @@ blink:
   peak_distance_s: 0.1        # min separation between blinks
   blink_window_s: 0.3         # window around peak for amplitude/duration
 
-# ── sequence model ──────────────────────────────────────────────────
+# ── sequence model (legacy BiLSTM) ──────────────────────────────────
 model:
+  type: eegnet                # eegnet (real SADT) | lstm (legacy continuous)
   seq_len: 10                 # number of epochs fed as one sequence
   hidden_size: 64
   num_layers: 2
   dropout: 0.3
   output_size: 3              # Alert=0, EarlyFatigue=1, SevereFatigue=2
+
+# ── EEGNet / SADT real-data path ────────────────────────────────────
+# Deploy default: InterpretableCNN (meta.architecture). Few-shot: engine.calibrate_subject.
+# Zero-shot LOSO ~78%; few-shot FC K=40 ~86% (see paper/eval_outputs/dataset_mat_cnn/).
+eegnet:
+  n_channels: 30
+  n_times: 384
+  sfreq: 128
+  n_classes: 2                # alert=0, drowsy=1 → Alert / EarlyFatigue
+  dropout: 0.5
+  F1: 16
+  D: 2
+  kern_length: 64
+  bandpass: [0.5, 40]
+  weights_path: packages/model/artifacts/eegnet_sadt_best.pt
 
 # ── training ────────────────────────────────────────────────────────
 training:

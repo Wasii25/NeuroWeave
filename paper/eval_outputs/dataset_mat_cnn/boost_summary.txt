@@ -1,0 +1,20 @@
+SADT boost evaluation (dataset.mat only)
+InterpretableCNN zero-shot LOSO (mean over seeds [0, 1, 2, 3, 4]): 0.7776
+InterpretableCNN holdout 10+11: 0.7216 (macro-F1 0.7173)
+Occipital ensemble Oz+O1+O2 LOSO: 0.7360
+
+Few-shot (LOSO-fewshot): LR probe / FC fine-tune on frozen ICNN
+  lr_K5: mean acc=0.5665
+  lr_K10: mean acc=0.5946
+  lr_K20: mean acc=0.6041
+  ft_K5: mean acc=0.8132
+  ft_K10: mean acc=0.8190
+  ft_K20: mean acc=0.8445
+  ft_K30: mean acc=0.8436
+  ft_K40: mean acc=0.8564
+
+Best few-shot: ft_K40 @ 0.8564
+VERDICT: reached >=85% under few-shot protocol (LOSO-fewshot-ft_K40).
+
+Note: zero-shot published ICNN ~78.35%; Oz CompactCNN ~73%.
+Do not claim 85% as zero-shot — that number is few-shot calibrated.

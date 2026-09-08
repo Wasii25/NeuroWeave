@@ -1,0 +1,37 @@
+dataset.mat evaluation (Cui SADT driver drowsiness)
+weights=lstm_retrained.pt
+N=2022  binary Acc=0.5000  macro-F1=0.3333
+
+Label map: Alert->alert(0); EarlyFatigue|SevereFatigue->drowsy(1)
+              precision    recall  f1-score   support
+
+       alert      0.000     0.000     0.000      1011
+      drowsy      0.500     1.000     0.667      1011
+
+    accuracy                          0.500      2022
+   macro avg      0.250     0.500     0.333      2022
+weighted avg      0.250     0.500     0.333      2022
+
+Binary CM [rows=true alert/drowsy, cols=pred]:
+[[   0 1011]
+ [   0 1011]]
+
+3-class prediction counts: {'Alert': 0, 'EarlyFatigue': 1964, 'SevereFatigue': 58}
+True label vs 3-class pred CM (rows=true 0/1, cols=Alert/Early/Severe):
+[[  0 983  28]
+ [  0 981  30]
+ [  0   0   0]]
+
+Per-subject binary accuracy:
+  subject  1: n= 188  acc=0.500
+  subject  2: n= 132  acc=0.500
+  subject  3: n= 150  acc=0.500
+  subject  4: n= 148  acc=0.500
+  subject  5: n= 224  acc=0.500
+  subject  6: n= 166  acc=0.500
+  subject  7: n= 102  acc=0.500
+  subject  8: n= 264  acc=0.500
+  subject  9: n= 314  acc=0.500
+  subject 10: n= 108  acc=0.500
+  subject 11: n= 226  acc=0.500
+Mean subject acc: 0.500

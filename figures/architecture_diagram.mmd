@@ -1,0 +1,27 @@
+%% NeuroWeave — compact architecture for 5–6 page IEEE paper
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#ffffff",
+    "primaryTextColor": "#000000",
+    "primaryBorderColor": "#000000",
+    "lineColor": "#000000",
+    "fontFamily": "Times New Roman, serif",
+    "fontSize": "14px"
+  },
+  "flowchart": { "curve": "linear", "nodeSpacing": 18, "rankSpacing": 22 }
+}}%%
+flowchart TB
+  HW["EEG Hardware"] --> ACQ["Acquisition + Packet Validation"]
+  ACQ --> PRE["Band-pass 0.5–45 Hz + Epoching"]
+  PRE --> FEAT["Entropy + Blink Features"]
+  FEAT --> ML["BiLSTM Classifier"]
+  ART[("Weights + Scaler")] -.-> ML
+  ML --> API["FastAPI /predict · /stream"]
+  API --> DASH["React Dashboard + Alerts"]
+  API --> LOG["Local Session Log"]
+
+  classDef b fill:#fff,stroke:#000,stroke-width:1.4px,color:#000;
+  classDef s fill:#f0f0f0,stroke:#000,stroke-width:1.4px,stroke-dasharray:4 2,color:#000;
+  class HW,ACQ,PRE,FEAT,ML,API,DASH,LOG b;
+  class ART s;

@@ -1,0 +1,4 @@
+/* Minimal IEEE-style overrides for mermaid-cli --cssFile */
+svg {
+  background: #ffffff;
+}

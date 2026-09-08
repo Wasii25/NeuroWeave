@@ -1,0 +1,68 @@
+{
+  "dataset": "dataset.mat",
+  "protocol_notes": {},
+  "interpretable_cnn_zeroshot": {
+    "loso_mean_accuracy": 0.7776,
+    "per_seed_mean": [
+      0.7805,
+      0.7841,
+      0.7909,
+      0.7686,
+      0.7638
+    ]
+  },
+  "occipital_ensemble_zeroshot": {
+    "loso_mean_accuracy": 0.736,
+    "loso_mean_macro_f1": null
+  },
+  "interpretable_cnn_holdout_10_11": {
+    "test_accuracy": 0.7215568862275449,
+    "test_macro_f1": 0.7172969283276451,
+    "cm": [
+      [
+        141,
+        26
+      ],
+      [
+        67,
+        100
+      ]
+    ],
+    "report": "              precision    recall  f1-score   support\n\n       alert     0.6779    0.8443    0.7520       167\n      drowsy     0.7937    0.5988    0.6826       167\n\n    accuracy                         0.7216       334\n   macro avg     0.7358    0.7216    0.7173       334\nweighted avg     0.7358    0.7216    0.7173       334\n",
+    "seed": 1
+  },
+  "fewshot": {
+    "lr_K5": {
+      "loso_mean_accuracy": 0.5665316896850606,
+      "loso_mean_macro_f1": 0.5574193015466959
+    },
+    "lr_K10": {
+      "loso_mean_accuracy": 0.5945970327932475,
+      "loso_mean_macro_f1": 0.588722161355233
+    },
+    "lr_K20": {
+      "loso_mean_accuracy": 0.604113844669433,
+      "loso_mean_macro_f1": 0.5993751071075453
+    },
+    "ft_K5": {
+      "loso_mean_accuracy": 0.8131709852824376,
+      "loso_mean_macro_f1": 0.8119190375394554
+    },
+    "ft_K10": {
+      "loso_mean_accuracy": 0.8190404738638196,
+      "loso_mean_macro_f1": 0.8181065248723632
+    },
+    "ft_K20": {
+      "loso_mean_accuracy": 0.8445353316801358,
+      "loso_mean_macro_f1": 0.843840675872607
+    },
+    "ft_K30": {
+      "loso_mean_accuracy": 0.8436373081207197,
+      "loso_mean_macro_f1": 0.842934306014639
+    },
+    "ft_K40": {
+      "loso_mean_accuracy": 0.8564384484023151,
+      "loso_mean_macro_f1": 0.8557926462944772
+    }
+  }
+}

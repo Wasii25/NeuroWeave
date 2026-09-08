@@ -1,0 +1,7 @@
+Deploy: InterpretableCNN (Cui TNNLS 2022)
+Zero-shot LOSO multi-seed=0.7776
+Holdout subjects 10+11=0.7216
+Few-shot FC fine-tune K=40 LOSO mean=0.8564  (>=85%)
+
+See boost_summary.txt and README.md for full protocol notes.
+Do not report 85% as zero-shot.

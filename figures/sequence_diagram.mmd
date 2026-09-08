@@ -1,0 +1,39 @@
+%% Compact session sequence
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "actorBkg": "#ffffff",
+    "actorBorder": "#000000",
+    "actorTextColor": "#000000",
+    "actorLineColor": "#000000",
+    "signalColor": "#000000",
+    "signalTextColor": "#000000",
+    "labelBoxBkgColor": "#ffffff",
+    "labelBoxBorderColor": "#000000",
+    "labelTextColor": "#000000",
+    "loopTextColor": "#000000",
+    "noteBkgColor": "#f5f5f5",
+    "noteTextColor": "#000000",
+    "noteBorderColor": "#000000",
+    "fontFamily": "Times New Roman, serif",
+    "fontSize": "12px"
+  }
+}}%%
+sequenceDiagram
+  actor User
+  participant Dev as EEG
+  participant Pre as Prep
+  participant ML as BiLSTM
+  participant Dash as Dashboard
+
+  User->>Dash: Start session
+  loop Monitoring
+    Dev->>Pre: EEG packet
+    Pre->>ML: Entropy+blink features
+    ML-->>Dash: Stage + score
+    alt Early/Severe Fatigue
+      Dash-->>User: Alert
+    else Alert stage
+      Dash-->>User: Normal status
+    end
+  end

@@ -1,0 +1,32 @@
+# Isolated 1-channel EXG / NeuroSky-style drowsiness model (separate from SADT InterpretableCNN)
+sfreq: 256                 # target Hz after resample (matches BioAmp EEG Filter sketch)
+window_s: 3.0              # seconds per prediction window
+bandpass: [0.5, 29.5]      # Hz — BioAmp EEG Filter range
+n_classes: 2               # 0=alert, 1=drowsy/fatigue
+
+model:
+  type: cnn_bilstm         # cnn_bilstm | cnn1d
+  cnn_channels: [16, 32]
+  kernel_sizes: [7, 5]
+  lstm_hidden: 64
+  lstm_layers: 1
+  dropout: 0.3
+
+training:
+  epochs: 25
+  batch_size: 64
+  lr: 0.001
+  patience: 6
+  seeds: [0, 1, 2]
+
+paths:
+  mefar_dir: data/mefar
+  artifacts_dir: packages/model/artifacts
+  weights: packages/model/artifacts/exg1ch_best.pt
+  meta: packages/model/artifacts/exg1ch_meta.json
+
+serial:
+  port: COM3               # change to your Arduino COM port
+  baud: 115200
+  api_url: http://127.0.0.1:8000/api/v1/exg/predict
+  post_latest: true        # also POST to /exg/ingest for dashboard /exg/latest

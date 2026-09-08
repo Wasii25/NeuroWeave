@@ -20,5 +20,10 @@ def apply_scaler(features: np.ndarray, scaler: dict) -> np.ndarray:
 
 
 def load_scaler(path: str | Path) -> dict:
+    path = Path(path)
+    npz = path.with_suffix(".npz")
+    if npz.exists():
+        data = np.load(npz)
+        return {"mean": data["mean"], "std": data["std"]}
     with open(path, "rb") as f:
         return pickle.load(f)

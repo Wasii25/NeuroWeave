@@ -1,0 +1,7 @@
+y_true,y_pred
+# SAMPLE DATA — REPLACE with your evaluation predictions (delete this comment line before use)
+focused,focused
+relaxed,drowsy
+drowsy,drowsy
+sleep-onset,sleep-onset
+focused,relaxed

@@ -1,0 +1,155 @@
+{
+  "architecture": "cnn_bilstm",
+  "winning_model": "rf",
+  "winning_loso_accuracy": 1.0,
+  "deploy_torch_model": "cnn_bilstm",
+  "n_channels": 1,
+  "sfreq": 256.0,
+  "window_s": 3.0,
+  "n_times": 768,
+  "n_classes": 2,
+  "label_map": {
+    "0": "Alert",
+    "1": "EarlyFatigue"
+  },
+  "dataset": "synthetic_proxy",
+  "mefar_dir": "D:\\Coding_Projects\\NeuroWeave\\fatigue-detection\\data\\mefar",
+  "waveform_source": "synthesized_from_bands",
+  "bandpass": [
+    0.5,
+    29.5
+  ],
+  "results": {
+    "rf": {
+      "loso_mean_accuracy": 1.0,
+      "loso_mean_macro_f1": 1.0,
+      "fold_acc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fold_f1": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "gb": {
+      "loso_mean_accuracy": 1.0,
+      "loso_mean_macro_f1": 1.0,
+      "fold_acc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fold_f1": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "cnn1d": {
+      "loso_mean_accuracy": 0.9989583333333334,
+      "loso_mean_macro_f1": 0.998881244056609,
+      "fold_acc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.9875,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fold_f1": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.9865749286793086,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "cnn_bilstm": {
+      "loso_mean_accuracy": 0.9656250000000001,
+      "loso_mean_macro_f1": 0.9633843747066649,
+      "fold_acc": [
+        0.9875,
+        1.0,
+        1.0,
+        1.0,
+        0.95,
+        0.9125,
+        1.0,
+        0.95,
+        1.0,
+        1.0,
+        0.7875,
+        1.0
+      ],
+      "fold_f1": [
+        0.98242144583608,
+        1.0,
+        1.0,
+        1.0,
+        0.9440950384346611,
+        0.9093117408906883,
+        1.0,
+        0.9473337722185649,
+        1.0,
+        1.0,
+        0.7774504990999835,
+        1.0
+      ]
+    }
+  },
+  "weights": "exg1ch_best.pt",
+  "rf_artifact": "exg1ch_rf.joblib",
+  "note": "Isolated from SADT InterpretableCNN. Live EXG Pill uses deploy_torch_model on 1-ch waveforms. Retrain on your own labeled CSVs for best pill accuracy."
+}

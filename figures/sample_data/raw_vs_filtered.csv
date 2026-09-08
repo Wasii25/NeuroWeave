@@ -1,0 +1,5 @@
+sample_index,time_s,raw_uV,filtered_uV
+# SAMPLE DATA — REPLACE with aligned raw/filtered samples for one channel (delete this comment line before use)
+0,0.000,45.2,3.1
+1,0.004,-12.8,2.8
+2,0.008,88.4,2.4

@@ -1,0 +1,10 @@
+class,precision,recall,f1_score,support
+# SAMPLE DATA — REPLACE: fill precision/recall/f1_score/support from your sklearn classification_report (delete this comment line before use)
+# Example row shape only — do not submit these blanks in the report:
+# focused,<precision>,<recall>,<f1>,<support>
+focused,,,,
+relaxed,,,,
+drowsy,,,,
+sleep-onset,,,,
+macro avg,,,,
+weighted avg,,,,

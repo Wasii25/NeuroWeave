@@ -1,0 +1,18 @@
+UNSEEN session (same protocol, new seed=99)
+duration_s=900 weights=lstm_retrained.pt
+sequences=590 accuracy=0.9881
+
+               precision    recall  f1-score   support
+
+        Alert      0.974     1.000     0.987       191
+ EarlyFatigue      0.990     0.975     0.982       200
+SevereFatigue      1.000     0.990     0.995       199
+
+     accuracy                          0.988       590
+    macro avg      0.988     0.988     0.988       590
+ weighted avg      0.988     0.988     0.988       590
+
+CM:
+[[191   0   0]
+ [  5 195   0]
+ [  0   2 197]]

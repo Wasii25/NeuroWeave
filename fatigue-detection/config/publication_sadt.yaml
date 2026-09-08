@@ -1,0 +1,62 @@
+# Publication-ready SADT evaluation config (dataset.mat / InterpretableCNN)
+# All reported numbers should be reproducible from this file + publication_eval_sadt.py
+
+dataset:
+  path: ../dataset.mat
+  sfreq_hz: 128
+  n_channels: 30
+  n_times: 384
+  window_seconds: 3.0
+  sample_definition: "One labeled 3 s multi-channel EEG window (30 x 384 @ 128 Hz) from Cui SADT figshare release; label = substate (0=alert, 1=drowsy); subject = subindex (1-11)."
+  channels: null  # Neuroscan-30 order from model.sadt_data.CH30
+  preprocessing: raw  # no bandpass / z-score / global scaler for ICNN (Cui protocol)
+
+model:
+  name: InterpretableCNN
+  n1: 16
+  d: 2
+  kernel_length: 64
+  classes: 2
+
+training:
+  optimizer: Adam
+  lr: 0.001
+  batch_size: 50
+  epochs: 11  # fixed; matches Cui peak-epoch reporting convention
+  loss: NLLLoss
+  dtype_train: float64
+  early_stopping: false
+  validation: none  # no val; epochs fixed a priori
+
+seeds:
+  zeroshot_loso: [0, 1, 2, 3, 4]
+  fewshot: [0, 1, 2]
+  holdout_deploy: 0  # FIXED — never select by test accuracy
+  baselines: 42
+
+loso:
+  protocol: leave_one_subject_out
+  aggregation: "unweighted mean of per-subject accuracies; also report pooled (all held-out predictions) and mean±SD across subjects and across seeds"
+
+holdout:
+  train_subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  test_subjects: [10, 11]
+  seed_selection: fixed_seed_0
+
+fewshot:
+  k_definition: "K labeled windows PER CLASS (alert and drowsy) from the held-out subject"
+  k_values: [1, 5, 10, 20, 40]
+  # K=80 omitted: several subjects have <80+5 samples/class
+  adaptation: freeze_backbone_finetune_fc_only
+  ft_steps: 80
+  ft_lr: 0.01
+  sample_selection: "random without replacement via RNG(seed*100 + subject_id); excluded from test"
+  min_test_remainder_per_class: 5
+
+baselines:
+  - bandpower_logreg
+  - bandpower_svm
+  - bandpower_rf
+  - cui_oz_compactcnn
+
+output_dir: ../paper/eval_outputs/publication_sadt

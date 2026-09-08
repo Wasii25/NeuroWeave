@@ -1,0 +1,18 @@
+Retrained on dataset.mat; test subjects [10, 11]
+weights=lstm_dataset_mat.pt
+Test n=334  binary Acc=0.5988  macro-F1=0.5896
+(3-class argmax Acc vs mapped labels=0.5988)
+
+              precision    recall  f1-score   support
+
+       alert      0.641     0.449     0.528       167
+      drowsy      0.576     0.749     0.651       167
+
+    accuracy                          0.599       334
+   macro avg      0.609     0.599     0.590       334
+weighted avg      0.609     0.599     0.590       334
+
+CM:
+[[ 75  92]
+ [ 42 125]]
+pred class counts={'Alert': 117, 'EarlyFatigue': 217, 'SevereFatigue': 0}

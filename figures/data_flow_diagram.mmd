@@ -1,0 +1,31 @@
+%% Compact Level-1 DFD (horizontal for page budget)
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#ffffff",
+    "primaryTextColor": "#000000",
+    "primaryBorderColor": "#000000",
+    "lineColor": "#000000",
+    "fontFamily": "Times New Roman, serif",
+    "fontSize": "12px"
+  },
+  "flowchart": { "curve": "linear", "nodeSpacing": 20, "rankSpacing": 28 }
+}}%%
+flowchart LR
+  EEG["EEG Device"] --> P1(("1.0 Acq."))
+  P1 --> P2(("2.0 Prep."))
+  P2 --> P3(("3.0 Feat."))
+  P3 --> P4(("4.0 Class."))
+  P4 --> P5(("5.0 Dash."))
+  P5 --> UI["Operator"]
+  DS2[("Model/Scaler")] -.-> P4
+  P4 --> DS1[("Session Log")]
+  P1 -.-> DS1
+  P5 -.-> DS1
+
+  classDef e fill:#fff,stroke:#000,stroke-width:2px,color:#000;
+  classDef p fill:#fff,stroke:#000,stroke-width:1.2px,color:#000;
+  classDef d fill:#f5f5f5,stroke:#000,stroke-width:1.2px,color:#000;
+  class EEG,UI e;
+  class P1,P2,P3,P4,P5 p;
+  class DS1,DS2 d;

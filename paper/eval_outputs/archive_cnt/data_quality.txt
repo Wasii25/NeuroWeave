@@ -1,0 +1,28 @@
+DATA QUALITY REPORT
+files=24  broken_duration_headers=7 (recovered via 250245-byte header)
+sub1 normal: dur=600.9s broken=False std=3.906e-04 nan=0.0000 flat=['C3', 'C4', 'TP7', 'PZ']
+sub1 fatigue: dur=601.0s broken=True std=5.511e-04 nan=0.0000 flat=[]
+sub2 normal: dur=600.0s broken=False std=4.553e-04 nan=0.0000 flat=['F4']
+sub2 fatigue: dur=601.4s broken=False std=5.217e-04 nan=0.0000 flat=[]
+sub3 normal: dur=603.1s broken=True std=5.485e-04 nan=0.0000 flat=[]
+sub3 fatigue: dur=603.2s broken=False std=3.852e-04 nan=0.0000 flat=[]
+sub4 normal: dur=601.6s broken=True std=5.526e-04 nan=0.0000 flat=[]
+sub4 fatigue: dur=602.7s broken=False std=3.665e-04 nan=0.0000 flat=['HEOR']
+sub5 normal: dur=601.5s broken=False std=2.221e-04 nan=0.0000 flat=['FT7', 'C3', 'CPZ']
+sub5 fatigue: dur=600.9s broken=False std=3.474e-04 nan=0.0000 flat=[]
+sub6 normal: dur=601.6s broken=False std=3.845e-04 nan=0.0000 flat=[]
+sub6 fatigue: dur=602.4s broken=False std=4.654e-04 nan=0.0000 flat=[]
+sub7 normal: dur=601.8s broken=False std=4.185e-04 nan=0.0000 flat=['FP2', 'F4', 'T5']
+sub7 fatigue: dur=601.2s broken=True std=5.531e-04 nan=0.0000 flat=[]
+sub8 normal: dur=601.5s broken=False std=3.861e-04 nan=0.0000 flat=['FCZ', 'O1']
+sub8 fatigue: dur=601.1s broken=False std=3.705e-04 nan=0.0000 flat=['T6']
+sub9 normal: dur=601.5s broken=False std=3.378e-04 nan=0.0000 flat=['PZ']
+sub9 fatigue: dur=602.4s broken=True std=5.689e-04 nan=0.0000 flat=[]
+sub10 normal: dur=600.5s broken=False std=3.690e-04 nan=0.0000 flat=['F4', 'CPZ', 'TP8']
+sub10 fatigue: dur=600.2s broken=False std=2.133e-04 nan=0.0000 flat=['VEOL', 'F3', 'FCZ', 'CPZ', 'TP8']
+sub11 normal: dur=601.0s broken=False std=4.767e-04 nan=0.0000 flat=[]
+sub11 fatigue: dur=601.8s broken=True std=5.509e-04 nan=0.0000 flat=[]
+sub12 normal: dur=600.5s broken=True std=5.486e-04 nan=0.0000 flat=[]
+sub12 fatigue: dur=602.7s broken=False std=3.220e-04 nan=0.0000 flat=['F4', 'FCZ', 'C3', 'O1']
+
+usable_for_eval=True  n_windows=960  n_subjects=12

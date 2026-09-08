@@ -1,0 +1,14 @@
+Holdout 30-min session evaluation
+Sequences: 1190
+Accuracy: 0.6630
+
+               precision    recall  f1-score   support
+
+        Alert      0.494     1.000     0.661       391
+ EarlyFatigue      0.000     0.000     0.000       400
+SevereFatigue      1.000     0.997     0.999       399
+
+     accuracy                          0.663      1190
+    macro avg      0.498     0.666     0.553      1190
+ weighted avg      0.498     0.663     0.552      1190
+
