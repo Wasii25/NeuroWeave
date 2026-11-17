@@ -1,7 +1,9 @@
-"""1-channel EXG Pill / MEFAR drowsiness API (isolated from SADT InterpretableCNN)."""
+"""1-channel EXG Pill & ESP32 drowsiness API."""
 from __future__ import annotations
 
-from typing import Any
+import glob
+import os
+from typing import Any, Optional
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
@@ -9,13 +11,15 @@ from pydantic import BaseModel, Field
 
 from exg1ch.infer import get_exg_engine, get_latest, set_latest
 
-router = APIRouter(tags=["exg1ch"])
+router = APIRouter(tags=["exg1ch_esp32"])
 
 
 class ExgPredictRequest(BaseModel):
-    eeg: list[float] = Field(..., description="1-channel samples")
-    sfreq: float = Field(256.0, description="Sampling rate of eeg")
-    ingest: bool = Field(True, description="Store as /exg/latest for dashboard")
+    eeg: list[float] = Field(..., description="1-channel EEG samples")
+    sfreq: float = Field(256.0, description="Sampling rate of EEG")
+    ingest: bool = Field(True, description="Store as latest for dashboard")
+    eeg_plot: Optional[dict[str, Any]] = Field(None, description="Optional downsampled plot data")
+    source: Optional[str] = Field("esp32_hardware", description="Device or stream source identifier")
 
 
 class ExgIngestRequest(BaseModel):
@@ -50,7 +54,7 @@ async def exg_info():
     return {
         "model_family": "exg1ch",
         "ready": eng.ready,
-        "weights_path": eng.weights_path,
+        "weights_path": getattr(eng, "weights_path", ""),
         "sfreq": eng.sfreq,
         "window_s": eng.window_s,
         "n_times": eng.n_times,
@@ -65,22 +69,18 @@ async def exg_info():
                 "note",
                 "results",
             )
-            if k in eng.meta
+            if k in getattr(eng, "meta", {})
         },
-        "separate_from_sadt": True,
+        "hardware_support": ["ESP32", "BioAmp EXG Pill", "Web Serial", "Wi-Fi Direct"],
     }
 
 
 @router.post("/exg/predict")
 async def exg_predict(body: ExgPredictRequest):
     eng = get_exg_engine()
-    if not eng.ready:
-        raise HTTPException(
-            status_code=503,
-            detail="EXG1ch weights missing. Run: python scripts/train_exg1ch_mefar.py",
-        )
     if len(body.eeg) < 16:
-        raise HTTPException(status_code=400, detail="eeg too short")
+        raise HTTPException(status_code=400, detail="eeg signal too short (< 16 samples)")
+
     try:
         out = eng.predict_waveform(np.asarray(body.eeg, dtype=np.float32), float(body.sfreq))
     except Exception as exc:
